@@ -12,6 +12,14 @@
 // entweder ebenfalls durchkommen oder scheitern. Gewonnen hat am Ende, wer die
 // höchste Gesamtpunktzahl (inkl. Boni) erreicht hat.
 //
+// 10-Phasen-Bonus: Nur der erste Spieler, der alle 10 Phasen schafft, UND wer
+// zu diesem Zeitpunkt bereits selbst an Phase 10 dran war und sie im direkt
+// folgenden Versuch ebenfalls schafft ("nachziehen"), bekommt die +40 Punkte.
+// Wer zu diesem Zeitpunkt noch an einer früheren Phase war, kann das Spiel in
+// der Schlussrunde zwar noch beenden, bekommt den Bonus aber nicht mehr.
+// Diese Berechtigung wird einmalig als player.bonusEligible festgehalten,
+// sobald der erste Spieler Phase 10 abschließt (siehe Phase10Game.jsx).
+//
 // maxPoints = die mit dieser Würfelzusammenstellung höchstmögliche Punktzahl
 // für die jeweilige Phase (offizieller Referenzwert vom gedruckten Spieleblock).
 export const PHASES = [
@@ -75,10 +83,13 @@ export function phase5Bonus(card) {
   return phase5BonusStatus(card) === 'earned' ? PHASE5_BONUS_VALUE : 0
 }
 
-// 'earned' bei abgeschlossener Phase 10, 'missed' wenn der Spieler ohne
-// Abschluss ausgeschieden ist, sonst noch 'pending'
+// 'earned' bei abgeschlossener Phase 10 UND Bonusberechtigung, 'missed' wenn
+// der Spieler ohne Abschluss ausgeschieden ist oder zwar fertig wurde, aber
+// zu spät (siehe bonusEligible unten), sonst noch 'pending'
 export function phase10BonusStatus(player) {
-  if (isPhase10Done(player.card)) return 'earned'
+  if (isPhase10Done(player.card)) {
+    return player.bonusEligible === false ? 'missed' : 'earned'
+  }
   if (player.locked) return 'missed'
   return 'pending'
 }

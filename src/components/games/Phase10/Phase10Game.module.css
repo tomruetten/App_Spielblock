@@ -179,6 +179,16 @@ button.cell:not(:disabled):active { transform: scale(0.92); background: rgba(120
   color: #fff;
 }
 
+.statusCell {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+  padding: 4px 2px;
+  overflow-wrap: break-word;
+}
+
 .bonusRow .rowLabel { height: 58px; }
 .bonusRow .cell { min-height: 58px; }
 .bonusRow {

@@ -113,7 +113,7 @@ export default function ScoreSheet({ players, onCellTap, onRemovePlayer }) {
                 <span className={styles.bonusIcon}>🏆</span>
                 <div className={styles.rowText}>
                   <span className={styles.rowName}>Bonus: alle 10 Phasen</span>
-                  <span className={styles.rowMax}>bei Abschluss · +{PHASE10_BONUS_VALUE}</span>
+                  <span className={styles.rowMax}>1. + Nachzügler · +{PHASE10_BONUS_VALUE}</span>
                 </div>
               </div>
               {players.map((p) => (
@@ -146,7 +146,7 @@ export default function ScoreSheet({ players, onCellTap, onRemovePlayer }) {
           const done = isCardComplete(p.card)
           const label = done ? 'Fertig 🏁' : p.locked ? 'Raus' : `Phase ${currentPhaseIndex(p.card) + 1}`
           return (
-            <div key={p.id} className={`${styles.cell} ${styles.summaryCell}`}>
+            <div key={p.id} className={`${styles.cell} ${styles.summaryCell} ${styles.statusCell}`}>
               {label}
             </div>
           )

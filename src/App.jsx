@@ -37,6 +37,7 @@ function hasExistingGame(gameType) {
 export default function App() {
   const [screen, setScreen] = useState('home')
   const [setupForGame, setSetupForGame] = useState(null)
+  const [setupInitialPlayers, setSetupInitialPlayers] = useState(null)
   const [gameConfig, setGameConfig] = useState(null)
   const [gameKey, setGameKey] = useState(0)
 
@@ -50,12 +51,26 @@ export default function App() {
       setGameConfig(null)
       setScreen(gameType)
     } else {
+      setSetupInitialPlayers(null)
       setSetupForGame(gameType)
     }
   }
 
-  // Called from within a game to restart with new player setup
+  // Called from within a game to restart with new player setup. Prefills the
+  // setup with the previous round's player names so they don't have to be
+  // retyped; the user can still remove, rename, or add players before starting.
   const handleRestart = () => {
+    let previousPlayers = null
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS[screen])
+      const data = raw ? JSON.parse(raw) : null
+      if (Array.isArray(data?.players) && data.players.length > 0) {
+        previousPlayers = data.players.map((p) => p.name)
+      }
+    } catch {
+      previousPlayers = null
+    }
+    setSetupInitialPlayers(previousPlayers)
     setSetupForGame(screen)
   }
 
@@ -65,12 +80,14 @@ export default function App() {
     localStorage.removeItem(STORAGE_KEYS[game])
     setGameConfig(config)
     setSetupForGame(null)
+    setSetupInitialPlayers(null)
     setScreen(game)
     setGameKey(k => k + 1)
   }
 
   const handleSetupCancel = () => {
     setSetupForGame(null)
+    setSetupInitialPlayers(null)
     // screen remains unchanged: if in a game → stay there; if home → stay home
   }
 
@@ -80,6 +97,7 @@ export default function App() {
         <HomeScreen onSelect={handleGameSelect} />
         <SetupModal
           gameType={setupForGame}
+          initialPlayers={setupInitialPlayers}
           onConfirm={handleSetupConfirm}
           onCancel={handleSetupCancel}
         />
