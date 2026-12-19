@@ -4,10 +4,13 @@ import styles from './SetupModal.module.css'
 
 export default function SetupModal({
   gameType,
+  initialPlayers,
   onConfirm,
   onCancel
 }) {
-  const [players, setPlayers] = useState(['', ''])
+  const [players, setPlayers] = useState(() =>
+    initialPlayers && initialPlayers.length > 0 ? [...initialPlayers] : ['', '']
+  )
   const [winMode, setWinMode] = useState('high')
   const [targetScore, setTargetScore] = useState('')
   const [maxRounds, setMaxRounds] = useState('')

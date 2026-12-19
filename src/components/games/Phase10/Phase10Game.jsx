@@ -23,7 +23,7 @@ let nextId = Date.now()
 const makeId = () => `p10_${nextId++}`
 
 function emptyState() {
-  return { players: [] }
+  return { players: [], bonusSnapshotTaken: false }
 }
 
 export default function Phase10Game({ config, onBack, onRestart }) {
@@ -72,15 +72,38 @@ export default function Phase10Game({ config, onBack, onRestart }) {
     setState((s) => ({ ...s, players: s.players.filter((p) => p.id !== id) }))
 
   const setPhaseValue = (playerId, phaseIdx, value) => {
-    setState((s) => ({
-      ...s,
-      players: s.players.map((p) => {
+    setState((s) => {
+      const justFinishedPhase10 = phaseIdx === PHASE_COUNT - 1 && value !== null
+      const needsBonusSnapshot = justFinishedPhase10 && !s.bonusSnapshotTaken
+
+      let players = s.players.map((p) => {
         if (p.id !== playerId) return p
         const card = [...p.card]
         card[phaseIdx] = value
         return { ...p, card }
       })
-    }))
+
+      // Der 10-Phasen-Bonus gilt nur für den ersten Spieler, der fertig wird,
+      // und für alle, die zu diesem Zeitpunkt schon selbst an Phase 10 dran
+      // waren ("nachziehen"). Wer da noch an einer früheren Phase war, kann
+      // zwar weiterspielen und das Spiel noch beenden, bekommt den Bonus aber
+      // nicht mehr. Diese Momentaufnahme passiert nur einmal, beim ersten
+      // Spielabschluss.
+      if (needsBonusSnapshot) {
+        players = players.map((p) => {
+          if (p.id === playerId) return { ...p, bonusEligible: true }
+          if (isCardComplete(p.card)) return { ...p, bonusEligible: true }
+          const alreadyOnPhase10 = currentPhaseIndex(p.card) === PHASE_COUNT - 1
+          return { ...p, bonusEligible: alreadyOnPhase10 }
+        })
+      }
+
+      return {
+        ...s,
+        players,
+        bonusSnapshotTaken: s.bonusSnapshotTaken || needsBonusSnapshot
+      }
+    })
     setEditing(null)
   }
 
